@@ -1,0 +1,71 @@
+# Deaf–Blind Communication Analysis in R
+
+# Load libraries
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+
+# ---------------------------------------------------
+# 1. Load Dataset
+# ---------------------------------------------------
+dataset <- read.csv("deaf_blind_dataset.csv")
+
+# View first few rows
+head(dataset)
+
+# ---------------------------------------------------
+# 2. Summary Statistics
+# ---------------------------------------------------
+summary_stats <- dataset %>%
+  group_by(Gesture) %>%
+  summarise(
+    AvgAccuracy = mean(Accuracy),
+    AvgResponseTime = mean(ResponseTime),
+    AvgPressure = mean(PressureLevel),
+    AvgDifficulty = mean(DifficultyLevel)
+  )
+print(summary_stats)
+
+# ---------------------------------------------------
+# 3. Accuracy by Gesture (Bar Plot)
+# ---------------------------------------------------
+ggplot(dataset, aes(x = Gesture, y = Accuracy)) +
+  stat_summary(fun = mean, geom = "bar") +
+  labs(title = "Average Accuracy for Each Gesture",
+       x = "Gesture", y = "Accuracy") +
+  theme_minimal()
+
+# ---------------------------------------------------
+# 4. Response Time Distribution
+# ---------------------------------------------------
+ggplot(dataset, aes(x = ResponseTime)) +
+  geom_histogram(binwidth = 1) +
+  labs(title = "Response Time Distribution",
+       x = "Response Time (seconds)", y = "Count") +
+  theme_minimal()
+
+# ---------------------------------------------------
+# 5. Difficulty vs Accuracy
+# ---------------------------------------------------
+ggplot(dataset, aes(x = DifficultyLevel, y = Accuracy)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(title = "Relationship Between Difficulty and Accuracy",
+       x = "Difficulty Level", y = "Accuracy") +
+  theme_minimal()
+
+# ---------------------------------------------------
+# 6. Pressure Comparison by Gesture
+# ---------------------------------------------------
+ggplot(dataset, aes(x = Gesture, y = PressureLevel)) +
+  geom_boxplot() +
+  labs(title = "Pressure Level Variation Across Gestures",
+       x = "Gesture", y = "Pressure Level") +
+  theme_minimal()
+
+# ---------------------------------------------------
+# 7. Save Outputs
+# ---------------------------------------------------
+write.csv(summary_stats, "output/summary_stats.csv", row.names = FALSE)
+
+# End of Analysis
